@@ -2,7 +2,8 @@
   <img width="400" src="https://github.com/AngleSharp/AngleSharp.Diffing/wiki/images/header.png">
 </p>
 
-**Welcome to the AngleSharp Diffing wiki!**
+## Welcome to the AngleSharp Diffing wiki!
+
 Here you will find documentation and examples for this project.
 
 ### Contents:
