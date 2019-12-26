@@ -6,9 +6,40 @@ The library comes with a bunch of options (internally referred to as strategies)
 
 To make it easier to configure the diffing engine, the library comes with a `DiffBuilder` class, which handles the relative complex task of setting up the `HtmlDifferenceEngine`.
 
-To learn how to create your own strategies, visit the [Custom Options](CustomOptions.md) page.
+The following section documents the current built-in strategies that are available.
 
-The following section documents the current built-in strategies that are available. 
+**Contents:**
+- [Default options](#default-options)
+- [Filter strategies](#filter-strategies)
+  - [Ignore comments](#ignore-comments)
+  - [Ignore elements](#ignore-elements)
+  - [Ignoring special "diff"-attributes](#ignoring-special-diff-attributes)
+- [Matching strategies](#matching-strategies)
+  - [Node matchers (elements, text, comments, etc.)](#node-matching-strategies-elements-text-comments-etc)
+    - [One-to-one node matcher](#one-to-one-node-matcher)
+    - [Forward-searching node matcher](#forward-searching-node-matcher)
+    - [CSS-selector element matcher](#css-selector-element-matcher)
+  - [Attribute matching strategies](#attribute-matching-strategies)
+  - [Attribute name matcher](#attribute-name-matcher)
+- [Compare strategies](#comparing-strategies)
+  - [Element compare strategy](#element-compare-strategy)
+  - [Comment compare strategy](#comment-compare-strategy)
+  - [Text (text nodes) strategies](#text-text-nodes-strategies)
+    - [Whitespace handling](#whitespace-handling)
+    - [Perform case-insensitve text comparison](#perform-case-insensitve-text-comparison)
+    - [Use regular expression when comparing text](#use-regular-expression-when-comparing-text)
+    - [Style sheet text comparer](#style-sheet-text-comparer)
+  - [Attribute Compare options](#attribute-compare-options)
+    - [Basic name and value comparison](#basic-name-and-value-comparison)
+    - [RegEx attribute value comparer](#regex-attribute-value-comparer)
+    - [Ignore case attribute value comparer](#ignore-case-attribute-value-comparer)
+    - [Combine ignore case and regex attribute value comparer](#combine-ignore-case-and-regex-attribute-value-comparer)
+    - [Class attribute comparer](#class-attribute-compare)
+    - [Boolean attributes comparer](#boolean-attributes-comparer)
+    - [Style attribute comparer](#style-attribute-comparer)
+    - [Ignore attributes during diffing](#ignore-attributes-during-diffing)
+
+To learn how to create your own strategies, visit the [Custom Options](CustomOptions.md) page.
 
 ## Default Options
 In most cases, calling `DiffBuilder.Compare(...).WithTest(...).Build()` will give you a good set of default options for a comparison, e.g.
@@ -76,7 +107,7 @@ var diffs = DiffBuilder
 
 _**NOTE**: Currently, the ignore comment strategy does NOT remove comments from CSS or JavaScript embedded in `<style>` or `<script>` tags._
 
-### Ignore element attribute
+### Ignore elements
 If the `diff:ignore="true"` attribute is used on a control element (`="true"` implicit/optional), all their attributes and child nodes are skipped/ignored during comparison, including those of the test element, the control element is matched with.
 
 In this example, the `<h1>` tag, it's attribute and children are considered the same as the element it is matched with:
@@ -113,7 +144,7 @@ var diffs = DiffBuilder
 ## Matching strategies
 These are the built-in matching strategies. We have two different types, one for nodes and one for attributes.
 
-### Node matchers (elements, text, comments, etc.)
+### Node matching strategies (elements, text, comments, etc.)
 These are the built-in node matching strategies. They cover elements, text nodes, comments, and other types that inherit from `INode`.
 
 #### One-to-one node matcher
