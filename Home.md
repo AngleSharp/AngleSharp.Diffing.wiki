@@ -9,5 +9,5 @@ Here you will find documentation and examples for this project.
 ### Contents:
 - [Getting started](https://github.com/AngleSharp/AngleSharp.Diffing/wiki/Getting-Started)
 - [Diffing options](https://github.com/AngleSharp/AngleSharp.Diffing/wiki/Diffing-Options)
-- [Creating custom diffing strategies](https://github.com/AngleSharp/AngleSharp.Diffing/wiki/Getting-Started)
+- [Creating custom diffing strategies](https://github.com/AngleSharp/AngleSharp.Diffing/wiki/Creating-Custom-Diffing-Strategies)
 - [Difference Engine Internals](https://github.com/AngleSharp/AngleSharp.Diffing/wiki/Difference-Engine-Internals)
