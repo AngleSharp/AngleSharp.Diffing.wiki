@@ -10,6 +10,6 @@ The strategies, provided to the engine via the `IDiffingStrategy` interface, are
 
 It starts with a call to the `Compare()` and recursively calls itself when nodes have child nodes.
 
-![img](/images/HtmlDifferenceEngineFlow.svg)
+![img](images/HtmlDifferenceEngineFlow.svg)
 
 The library comes with a bunch of different filters, matchers, and comparers, that you can configure and mix and match with your own, to get the exact diffing experience you want. See the [Options/Strategies page](https://github.com/AngleSharp/AngleSharp.Diffing/wiki/Diffing-Options) for details.
