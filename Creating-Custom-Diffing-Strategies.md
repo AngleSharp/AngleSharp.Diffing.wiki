@@ -36,7 +36,7 @@ If you are creating a set of strategies and want to make it easy for users to us
 For example, this extension method adds the standard attribute comparison logic and ensures that all the needed strategies are added in the correct order with the right category:
 
 ```csharp
-public static partial class DiffingStrategyPipelineBuilderExtensions
+public static class DiffingStrategyCollectionExtensions
 {
     public static IDiffingStrategyCollection AddAttributeComparer(this IDiffingStrategyCollection builder)
     {
