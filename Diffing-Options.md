@@ -39,7 +39,7 @@ The following section documents the current built-in strategies that are availab
     - [Style attribute comparer](#style-attribute-comparer)
     - [Ignore attributes during diffing](#ignore-attributes-during-diffing)
 
-To learn how to create your own strategies, visit the [Custom Options](CustomOptions.md) page.
+To learn how to create your own strategies, visit the [Creating Custom Diffing Strategies](https://github.com/AngleSharp/AngleSharp.Diffing/wiki/Creating-Custom-Diffing-Strategies) page.
 
 ## Default Options
 In most cases, calling `DiffBuilder.Compare(...).WithTest(...).Build()` will give you a good set of default options for a comparison, e.g.
