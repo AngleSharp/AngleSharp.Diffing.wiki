@@ -55,11 +55,16 @@ private const string DiffAttributePrefix = "diff:";
 
 public static FilterDecision Filter(in AttributeComparisonSource source, FilterDecision currentDecision)
 {
+    // Step 1: Check if the current decision already has the outcome the filter would set
+    //         if its test passes.
     if (currentDecision.IsExclude()) return currentDecision;
 
+    // Step 2: Inspect source and decide if the current decision should be changed.
+    //         If it should be changed, just return the desired decision.
     if (source.Attribute.Name.StartsWith(DiffAttributePrefix, StringComparison.OrdinalIgnoreCase))
         return FilterDecision.Exclude;
 
+    // Step 3: If the inspection did not change the current decision, just return it.
     return currentDecision;
 }
 ```
@@ -67,7 +72,77 @@ public static FilterDecision Filter(in AttributeComparisonSource source, FilterD
 For a more complex example, see the [`TextNodeFilter`](https://github.com/AngleSharp/AngleSharp.Diffing/blob/master/src/AngleSharp.Diffing/Strategies/TextNodeStrategies/TextNodeFilter.cs). It removes empty text nodes depending on a custom `diff:whitespace` attribute and a general option set inside it during construction.
 
 ## Creating matching strategies
-A matching strategy is used to match _control and test_ nodes/attributes with each other for comparison. If an control/test attribute or node is not match during the matching phase, it is marked as either missing or unexpected, depending on whether it is a control or test attribute/node.
+A matching strategy is used to match _control and test_ nodes/attributes with each other for comparison. If an control/test attribute or node is not match during the matching phase, it is marked as either _missing_ or _unexpected_, depending on whether it is a control or test attribute/node.
+
+Matchers are little more involved to create than filters and comparers. They are generally implemented as iterators using the `yield return` keyword to return matches.
+
+The general behaviour for _generalized_ matchers is to attempt to match all unmatched _control_ nodes/attributes with a _test_ node/attribute, but not match it again if it has already been matched before. The simplest example of this is the built-in `AttributeNameMatcher`, that, as the name suggests, matches attributes of two previously matched elements, by their name: 
+
+```csharp
+public static IEnumerable<AttributeComparison> Match(IDiffContext context, SourceMap controlSources, SourceMap testSources)
+{
+    if (controlSources is null) throw new ArgumentNullException(nameof(controlSources));
+    if (testSources is null) throw new ArgumentNullException(nameof(testSources));
+    
+    // Note the call to "GetUnmatched()". It returns any source that have not been previously matched.
+    foreach (AttributeComparisonSource control in controlSources.GetUnmatched())
+    {
+        // In this step the testSources map is query for the existence of an attribute
+        // with the same name that is NOT previously matched. 
+        if (testSources.Contains(control.Attribute.Name) && testSources.IsUnmatched(control.Attribute.Name))
+            yield return new AttributeComparison(control, testSources[control.Attribute.Name]);
+    }
+
+    yield break;
+}
+```
+
+The forward searching node matcher is a lot more complex. It only matches nodes that are of the same type, by trying to match nodes at the same index. If a match is found it is returned, otherwise it tries the node at index + 1, until it reaches the end of the node list and gives up.
+
+```csharp
+public static IEnumerable<Comparison> Match(IDiffContext context,
+                                        SourceCollection controlSources,
+                                        SourceCollection testSources)
+{
+    if (controlSources is null) throw new ArgumentNullException(nameof(controlSources));
+    if (testSources is null) throw new ArgumentNullException(nameof(testSources));
+
+    // NOTE again the use of GetUnmatched. This makes sure that previously matched nodes are skipped.
+    var lastMatchedTestNodeIndex = -1;
+    foreach (ComparisonSource control in controlSources.GetUnmatched())
+    {
+        // The helper method listed below searched the testSources from the last matched index 
+        // to see if a match can be made.
+        var comparison = TryFindMatchingNodes(control, testSources, lastMatchedTestNodeIndex + 1);
+        if (comparison.HasValue)
+        {
+            // If a match is made, it is returned and the last matched index is updated.
+            yield return comparison.Value;
+            lastMatchedTestNodeIndex = comparison.Value.Test.Index;
+        }
+    }
+
+    yield break;
+}
+
+private static Comparison? TryFindMatchingNodes(in ComparisonSource control, SourceCollection testSources, int startIndex)
+{
+    // The GetUnmatched methods takes an optional parameter, startIndex,
+    // which skips over the unmatched nodes with an index less than start index.
+    foreach (ComparisonSource test in testSources.GetUnmatched(startIndex))
+    {
+        // The check uses the IsSameTypeAs extension method on 
+        // the INode type to compare the control node with the test node.
+        if (control.Node.IsSameTypeAs(test.Node))
+        {
+            return new Comparison(control, test);
+        }
+    }
+    return null;
+}
+```
+
+A _specialized_ matcher, like the [CSS selector element matcher](https://github.com/AngleSharp/AngleSharp.Diffing/blob/master/src/AngleSharp.Diffing/Strategies/ElementStrategies/CssSelectorElementMatcher.cs), will run before the generalized matchers, and check if for elements with the `diff:match` attribute. If one is found, it will use the value in the attribute to query the _test sources DOM tree_ for a matching element, and return that match.
 
 ## Creating comparer strategies
 A compare strategy is used to evaluation a matched set of nodes or attributes and decide if the are semantically the same or different.
