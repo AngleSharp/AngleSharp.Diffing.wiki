@@ -10,6 +10,13 @@ To learn when and how the different types of strategies are used, see the [Diffe
 - [Creating strategy libraries/collections](#creating-strategy-librariescollections)
 
 ## Understanding the strategy pipeline
+The library comes with a single implementation of the `IDiffingStrategy` interface: `DiffingStrategyPipeline`.
+
+The strategy pipeline type allows us to register filters, matchers, and comparers that it will call, one at the time, when its `Filter`, `Match`, and `Compare` methods are called by the diffing engine.
+
+When you register strategies, you have to decide what its category is, i.e. if it is a _general_ or _specialized strategy. This affects the order which the pipeline invokes the strategies in. The invocation rules are as follows:
+
+1. Strategies within the same category 
 
 ## Creating filters strategies
 Filter strategy are used during the filtering phase where nodes and attributes are either included or excluded from the comparison.
