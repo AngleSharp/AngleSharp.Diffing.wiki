@@ -24,6 +24,48 @@ When you register strategies, you have to decide what its category is, i.e. if i
 ## Creating filters strategies
 A filter strategy are used during the filtering phase where nodes and attributes are either included or excluded from the comparison.
 
+A filter has to have the signature that is compatible with the `FilterStrategy` delegate shown below:
+
+```csharp
+delegate FilterDecision FilterStrategy<TSource>(in TSource source, FilterDecision currentDecision);
+```
+
+The strategy you can create must return a `FilterDecision`, which can be either **Keep** or **Exclude**. The recommended structure of a filter looks like this (this is the `IgnoreCommentFilter`):
+
+```csharp
+public static FilterDecision Filter(in ComparisonSource source, FilterDecision currentDecision)
+{
+    // Step 1: Check if the current decision already has the outcome the filter would set
+    //         if its test passes.
+    if (currentDecision.IsExclude()) return currentDecision;
+
+    // Step 2: Inspect source and decide if the current decision should be changed.
+    //         If it should be changed, just return the desired decision.
+    if (source.Node.NodeType == NodeType.Comment) return FilterDecision.Exclude;
+
+    // Step 3: If the inspection did not change the current decision, just return it.
+    return currentDecision;
+}
+```
+
+This is an example of the filter that filters out "diff:"-attributes, i.e. attributes used in control markup to change the behaviour of the diffing engine:
+
+```csharp
+private const string DiffAttributePrefix = "diff:";
+
+public static FilterDecision Filter(in AttributeComparisonSource source, FilterDecision currentDecision)
+{
+    if (currentDecision.IsExclude()) return currentDecision;
+
+    if (source.Attribute.Name.StartsWith(DiffAttributePrefix, StringComparison.OrdinalIgnoreCase))
+        return FilterDecision.Exclude;
+
+    return currentDecision;
+}
+```
+
+For a more complex example, see the [`TextNodeFilter`](https://github.com/AngleSharp/AngleSharp.Diffing/blob/master/src/AngleSharp.Diffing/Strategies/TextNodeStrategies/TextNodeFilter.cs). It removes empty text nodes depending on a custom `diff:whitespace` attribute and a general option set inside it during construction.
+
 ## Creating matching strategies
 A matching strategy is used to match _control and test_ nodes/attributes with each other for comparison. If an control/test attribute or node is not match during the matching phase, it is marked as either missing or unexpected, depending on whether it is a control or test attribute/node.
 
