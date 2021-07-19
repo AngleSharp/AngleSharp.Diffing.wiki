@@ -21,22 +21,22 @@ To find the differences between a _control_ HTML markup fragment and a _test_ HT
 var controlHtml = "<p>Hello World</p>";
 var testHtml = "<p>World, I say hello</p>";
 var diffs = DiffBuilder
-    .Compare(control)
-    .WithTest(test)
+    .Compare(controlHtml)
+    .WithTest(testHtml)
     .Build();
 ```
 
 ## Markup comparison with custom options
 If you need custom options/strategies used during comparison, these can be passed to the `DiffBuilder`.
 
-This examples adds the default options, as well as an additional custom `SpanFilter`, which will filter out any `<span>` elements from the comparison.
+This example adds the default options, as well as an additional custom `SpanFilter`, which will filter out any `<span>` elements from the comparison.
 
 ```csharp
 var controlHtml = "<p>Hello World</p>";
 var testHtml = "<p>Hello World <span>John</span></p>";
 var diffs = DiffBuilder
-    .Compare(control)
-    .WithTest(test)
+    .Compare(controlHtml)
+    .WithTest(testHtml)
     .WithOptions(options => options.AddDefaultOptions().AddFilter(SpanFilter))
     .Build();
 
@@ -53,7 +53,7 @@ To learn more about custom diffing strategies, see the [Creating Custom Diffing 
 ## Create a reusable diffing instance
 The `HtmlDifferenceEngine` and `DiffBuilder` cannot be reused. However, if you need a class that contains a set of diffing strategies and `Compare` methods, the `HtmlDiffer` class has you covered.
 
-To use it, you need to pass in a `IDiffingStrategy`. Currently, the library comes with one, the `DiffingStrategyPipeline`, which allows you to register any custom strategy with it, as well as the [built-in ones](https://github.com/AngleSharp/AngleSharp.Diffing/wiki/Diffing-Options).
+To use it, you need to pass in an `IDiffingStrategy`. Currently, the library comes with one, the `DiffingStrategyPipeline`, which allows you to register any custom strategy with it, as well as the [built-in ones](https://github.com/AngleSharp/AngleSharp.Diffing/wiki/Diffing-Options).
 
 For example:
 
