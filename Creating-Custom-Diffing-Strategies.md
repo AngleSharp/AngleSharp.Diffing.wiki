@@ -1,4 +1,4 @@
-The built-in options/strategies covers a lot of ground and will be enough for many scenarios. However, the diffing engine is pluggable with new strategies to enable custom scenarios. This page show you have to create your own.
+The built-in options/strategies cover a lot of ground and will be enough for many scenarios. However, the diffing engine is pluggable with new strategies to enable custom scenarios. This page shows you have to create your own.
 
 To learn when and how the different types of strategies are used, see the [Difference Engine Internals](https://github.com/AngleSharp/AngleSharp.Diffing/wiki/Difference-Engine-Internals) page.
 
@@ -16,16 +16,16 @@ The library comes with a single implementation of the `IDiffingStrategy` interfa
 
 The strategy pipeline type allows us to register filters, matchers, and comparers that it will call, one at the time, when its `Filter`, `Match`, and `Compare` methods are called by the diffing engine.
 
-When you register strategies, you have to decide what its category is, i.e. if it is a _general_ or _specialized_ strategy. This affects the order which the pipeline invokes the strategies in. The invocation rules are as follows:
+When you register strategies, you have to decide what its category is, i.e. if it is a _general_ or _specialized_ strategy. This affects the order in which the pipeline invokes the strategies in. The invocation rules are as follows:
 
-1. Strategies within the same category are invoked in the order they are added to the pipeline in.
+1. Strategies within the same category are invoked in the order they are added to the pipeline.
 2. _Specialized filters_ always execute **after** any generalized filters in the pipeline. That enables them to correct for the generic filters decision.
 3. _Specialized matchers_ always execute **before** any generalized matchers in the pipeline. This enables the special matchers to handle special matching cases before the more simple generalized matchers process the rest.
 4. _Specialized comparers_ always execute **after** any generalized comparers in the pipeline. That enables them to correct for the generic comparers decision.
 
 ## Creating filters strategies
 
-A filter strategy are used during the filtering phase where nodes and attributes are either included or excluded from the comparison.
+A filter strategy is used during the filtering phase where nodes and attributes are either included or excluded from the comparison.
 
 A filter has to have the signature that is compatible with the `FilterStrategy` delegate shown below:
 
@@ -42,7 +42,7 @@ public static FilterDecision Filter(in ComparisonSource source, FilterDecision c
     //         if its test passes.
     if (currentDecision.IsExclude()) return currentDecision;
 
-    // Step 2: Inspect source and decide if the current decision should be changed.
+    // Step 2: Inspect the source and decide if the current decision should be changed.
     //         If it should be changed, just return the desired decision.
     if (source.Node.NodeType == NodeType.Comment) return FilterDecision.Exclude;
 
@@ -51,7 +51,7 @@ public static FilterDecision Filter(in ComparisonSource source, FilterDecision c
 }
 ```
 
-This is an example of the filter that filters out "diff:"-attributes, i.e. attributes used in control markup to change the behaviour of the diffing engine:
+This is an example of the filter that filters out "diff:"-attributes, i.e. attributes used in control markup to change the behavior of the diffing engine:
 
 ```csharp
 private const string DiffAttributePrefix = "diff:";
@@ -76,9 +76,9 @@ For a more complex example, see the [`TextNodeFilter`](https://github.com/AngleS
 
 ## Creating matching strategies
 
-A matching strategy is used to match _control and test_ nodes/attributes with each other for comparison. If an control/test attribute or node is not match during the matching phase, it is marked as either _missing_ or _unexpected_, depending on whether it is a control or test attribute/node.
+A matching strategy is used to match _control and test_ nodes/attributes with each other for comparison. If a control/test attribute or node is not matched during the matching phase, it is marked as either _missing_ or _unexpected_, depending on whether it is a control or test attribute/node.
 
-Matchers are little more involved to create than filters and comparers. They are generally implemented as generators using the `yield return` keyword to return matches, and must match the following delegates:
+Matchers are a little more involved to create than filters and comparers. They are generally implemented as generators using the `yield return` keyword to return matches, and must match the following delegates:
 
 ```csharp
 // For node matching
@@ -88,7 +88,7 @@ delegate IEnumerable<Comparison> MatchStrategy(IDiffContext context, SourceColle
 delegate IEnumerable<AttributeComparison> MatchStrategy(IDiffContext context, SourceMap controlSources, SourceMap testSources)
 ```
 
-The general behaviour for _generalized_ matchers is to attempt to match all unmatched _control_ nodes/attributes with a _test_ node/attribute, but not match it again if it has already been matched before. The simplest example of this is the built-in `AttributeNameMatcher`, that, as the name suggests, matches attributes of two previously matched elements, by their name:
+The general behavior for _generalized_ matchers is to attempt to match all unmatched _control_ nodes/attributes with a _test_ node/attribute, but not match it again if it has already been matched before. The simplest example of this is the built-in `AttributeNameMatcher`, that, as the name suggests, matches attributes of two previously matched elements, by their name:
 
 ```csharp
 public static IEnumerable<AttributeComparison> Match(IDiffContext context, SourceMap controlSources, SourceMap testSources)
@@ -96,7 +96,7 @@ public static IEnumerable<AttributeComparison> Match(IDiffContext context, Sourc
     if (controlSources is null) throw new ArgumentNullException(nameof(controlSources));
     if (testSources is null) throw new ArgumentNullException(nameof(testSources));
 
-    // Note the call to "GetUnmatched()". It returns any source that have not been previously matched.
+    // Note the call to "GetUnmatched()". It returns any source that has not been previously matched.
     foreach (AttributeComparisonSource control in controlSources.GetUnmatched())
     {
         // In this step the testSources map is query for the existence of an attribute
@@ -109,7 +109,7 @@ public static IEnumerable<AttributeComparison> Match(IDiffContext context, Sourc
 }
 ```
 
-The forward searching node matcher is a lot more complex. It only matches nodes that are of the same type, by trying to match nodes at the same index. If a match is found it is returned, otherwise it tries the node at index + 1, until it reaches the end of the node list and gives up.
+The forward searching node matcher is a lot more complex. It only matches nodes that are of the same type, by trying to match nodes at the same index. If a match is found it is returned, otherwise, it tries the node at index + 1, until it reaches the end of the node list and gives up.
 
 ```csharp
 public static IEnumerable<Comparison> Match(IDiffContext context,
@@ -154,17 +154,17 @@ private static Comparison? TryFindMatchingNodes(in ComparisonSource control, Sou
 }
 ```
 
-A _specialized_ matcher, like the [CSS selector element matcher](https://github.com/AngleSharp/AngleSharp.Diffing/blob/master/src/AngleSharp.Diffing/Strategies/ElementStrategies/CssSelectorElementMatcher.cs), will run before the generalized matchers, and check if for elements with the `diff:match` attribute. If one is found, it will use the value in the attribute to query the _test sources DOM tree_ for a matching element, and return that match.
+A _specialized_ matcher, like the [CSS selector element matcher](https://github.com/AngleSharp/AngleSharp.Diffing/blob/master/src/AngleSharp.Diffing/Strategies/ElementStrategies/CssSelectorElementMatcher.cs), will run before the generalized matchers, and check if for elements with the `diff:match` attribute. If one is found, it will use the value in the attribute to query the _test sources DOM tree_ for a matching element and return that match.
 
 ## Creating comparer strategies
 
-A compare strategy is used to evaluation a matched set of nodes or attributes and decide if the are semantically the same or different.
+A compare strategy is used to evaluate a matched set of nodes or attributes and decide if they are semantically the same or different.
 
 Their result can be either:
 
 - **Same:** Use when the two compared nodes or attributes are the same.
-- **Different:** Use when the two compared nodes or attributes are the different.
-- **Skip:** Use when the comparison should be skipped and any child-nodes or attributes skipped as well.
+- **Different:** Use when the two compared nodes or attributes are different.
+- **Skip:** Use when the comparison should be skipped and any child nodes or attributes skipped as well.
 
 The delegate they have to match is the following, where `TComparison` is either a `Comparison` or `AttributeComparison`.
 
@@ -172,7 +172,7 @@ The delegate they have to match is the following, where `TComparison` is either 
 delegate CompareResult CompareStrategy<TComparison>(in TComparison comparison, CompareResult currentDecision)
 ```
 
-Generalized comparers should check the current decision, and not change it, if it is either _Same_ or _Skip_. If it is, a previous comparer has changed it to this. A simple example of this is the built-in element comparer:
+Generalized comparers should check the current decision, and not change it if it is either _Same_ or _Skip_. If it is, a previous comparer has changed it to this. A simple example of this is the built-in element comparer:
 
 ```csharp
 public static CompareResult Compare(in Comparison comparison, CompareResult currentDecision)
@@ -188,14 +188,14 @@ public static CompareResult Compare(in Comparison comparison, CompareResult curr
 }
 ```
 
-An example of a specialized comparer is the ignore element comparer, which will check if elements has the "diff:ignore" attribute, and set the result to _Skip_ if it does:
+An example of a specialized comparer is the ignore element comparer, which will check if elements have the "diff:ignore" attribute, and set the result to _Skip_ if it does:
 
 ```csharp
 private const string DIFF_IGNORE_ATTRIBUTE = "diff:ignore";
 
 public static CompareResult Compare(in Comparison comparison, CompareResult currentDecision)
 {
-    // Check if decision is already skip. If it is, no need to do more work.
+    // Check if the decision is already skipped. If it is, no need to do more work.
     if (currentDecision == CompareResult.Skip) return currentDecision;
 
     // Use the helper method to check for the "diff:ignore" attribute
@@ -212,7 +212,7 @@ private static bool ControlHasTruthyIgnoreAttribute(in Comparison comparison)
 }
 ```
 
-A simple specialized comparer is the the _class attribute comparer_, which compares the content of the class attribute such that the order of classes defined in its value does not matter, as long as they are all there.
+A simply specialized comparer is the _class attribute comparer_, which compares the content of the class attribute such that the order of classes defined in its value does not matter, as long as they are all there.
 
 ```csharp
 private const string CLASS_ATTRIBUTE_NAME = "class";
@@ -240,7 +240,7 @@ private static bool IsClassAttributes(in AttributeComparison comparison)
 }
 ```
 
-A more advanced comparer you might look at for inspiration is the built-in [`TextNodeComparer`](https://github.com/AngleSharp/AngleSharp.Diffing/blob/master/src/AngleSharp.Diffing/Strategies/TextNodeStrategies/TextNodeComparer.cs). It handles all the special cases around whitespace, RegEx and case insensitive comparison.
+A more advanced comparer you might look at for inspiration is the built-in [`TextNodeComparer`](https://github.com/AngleSharp/AngleSharp.Diffing/blob/master/src/AngleSharp.Diffing/Strategies/TextNodeStrategies/TextNodeComparer.cs). It handles all the special cases around whitespace, RegEx, and case insensitive comparison.
 
 ## Creating strategy libraries/collections
 
