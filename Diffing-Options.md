@@ -4,7 +4,7 @@ The library comes with a bunch of options (internally referred to as strategies)
 2. Matching up nodes and attributes for comparison
 3. Comparing matched up nodes and attributes
 
-To make it easier to configure the diffing engine, the library comes with a `DiffBuilder` class, which handles the relative complex task of setting up the `HtmlDifferenceEngine`.
+To make it easier to configure the diffing engine, the library comes with a `DiffBuilder` class, which handles the relatively complex task of setting up the `HtmlDifferenceEngine`.
 
 The following section documents the current built-in strategies that are available.
 
@@ -42,7 +42,7 @@ The following section documents the current built-in strategies that are availab
 To learn how to create your own strategies, visit the [Creating Custom Diffing Strategies](https://github.com/AngleSharp/AngleSharp.Diffing/wiki/Creating-Custom-Diffing-Strategies) page.
 
 ## Default Options
-In most cases, calling `DiffBuilder.Compare(...).WithTest(...).Build()` will give you a good set of default options for a comparison, e.g.
+In most cases, calling `DiffBuilder.Compare(...).WithTest(...).Build()` will give you a good set of default options for comparison, e.g.
 
 ```csharp
 var controlHtml = "<p>Hello World</p>";
@@ -59,8 +59,8 @@ If you want to be more explicit, the following is equivalent to the code above:
 var controlHtml = "<p>Hello World</p>";
 var testHtml = "<p>World, I say hello</p>";
 var diffs = DiffBuilder
-    .Compare(control)
-    .WithTest(test)
+    .Compare(controlHtml)
+    .WithTest(testHtml)
     .WithOptions((IDiffingStrategyCollection options) => options.AddDefaultOptions())
     .Build();
 ``` 
@@ -89,7 +89,7 @@ var diffs = DiffBuilder
     .Build();
 ``` 
 
-Read more about each of the strategies below, including some that are not part of the default set.
+Read more about each of the strategies below, including some that are not part of the default setting.
 
 ## Filter strategies
 These are the built-in filter strategies.
@@ -129,7 +129,7 @@ var diffs = DiffBuilder
 ```
 
 ### Ignoring special "diff"-attributes
-Any attributes that starts with `diff:` are automatically filtered out before matching/comparing happens. E.g. `diff:whitespace="..."` does not show up as a missing diff when added to an control element. 
+Any attributes that start with `diff:` are automatically filtered out before matching/comparing happens. E.g. `diff:whitespace="..."` does not show up as a missing diff when added to a control element. 
 
 To enable this option, use the `IgnoreDiffAttributes()` method on the `IDiffingStrategyCollection` type, e.g.:
 
@@ -148,11 +148,11 @@ These are the built-in matching strategies. We have two different types, one for
 These are the built-in node matching strategies. They cover elements, text nodes, comments, and other types that inherit from `INode`.
 
 #### One-to-one node matcher
-The one-to-one node-matching strategy simply matches two node lists with each other, based on each nodes index. So, if you have two equal length control and test node lists, `controlNodes[0]` will be matched with `testNodes[0]`, `controlNodes[1]` with `testNodes[1]`, and so on.
+The one-to-one node-matching strategy simply matches two node lists with each other, based on the index of each node. So, if you have two equal length control and test node lists, `controlNodes[0]` will be matched with `testNodes[0]`, `controlNodes[1]` with `testNodes[1]`, and so on.
 
 If either of the lists is shorter than the other, the remaining items will be reported as *missing* (for control nodes) or *unexpected* (for test nodes).
 
-If a node has been marked as matched by a previous executed matcher, the One-to-one matcher will not use that node in its matching, and skip over it.
+If a node has been marked as matched by a previously executed matcher, the One-to-one matcher will not use that node in its matching and skip over it.
 
 To choose this matcher, use the `AddOneToOneNodeMatcher()` method on the `IDiffingStrategyCollection` type, e.g.:
 
@@ -165,7 +165,7 @@ var diffs = DiffBuilder
 ```
 
 #### Forward-searching node matcher
-The forward-searching node-matcher strategy will only match control nodes with test nodes, if their `NodeName` match. It does this by taking one control node at the time, and searching after the previously matched test node until it finds a match. If it does not, continues with the next control node, and the unmatched control node is marked as *missing*. After, any unmatched test nodes is marked as *unexpected*. 
+The forward-searching node-matcher strategy will only match control nodes with test nodes if their `NodeName` match. It does this by taking one control node at the time, and searching after the previously matched test node until it finds a match. If it does not, continues with the next control node, and the unmatched control node is marked as *missing*. After, any unmatched test nodes are marked as *unexpected*. 
 
 The follow JavaScript-ish-code  illustrates how the algorithm works:
 
@@ -223,7 +223,7 @@ The following control node will be compared against the `<h1>` in the `<header>`
 <h1 diff:match="header > h1">hello world</h1>
 ```
 
-One use case of the CSS-selector element matcher is where you only want to test one part of a sub-tree, and ignore the rest. The example above will report the unmatched test nodes as *unexpected*, but those "diffs" can be ignored, since that is expected. This approach can save you from specifying all the needed control nodes, if only part of a sub tree needs to be compared.
+One use case of the CSS-selector element matcher is where you only want to test one part of a sub-tree, and ignore the rest. The example above will report the unmatched test nodes as *unexpected*, but those "diffs" can be ignored since that is expected. This approach can save you from specifying all the needed control nodes if only part of a subtree needs to be compared.
 
 To choose this matcher, use the `AddCssSelectorMatcher()` method on the `IDiffingStrategyCollection` type, e.g.:
 
@@ -239,7 +239,7 @@ var diffs = DiffBuilder
 These are the built-in attribute matching strategies.
 
 #### Attribute name matcher
-This selector will match attributes on a control element with attributes on a test element using the attribute's name. If an *control* attribute is not matched, it is reported as *missing* and if a *test* attribute is not matched, it is reported as *unexpected*.
+This selector will match attributes on a control element with attributes on a test element using the attribute's name. If a *control* attribute is not matched, it is reported as *missing* and if a *test* attribute is not matched, it is reported as *unexpected*.
 
 To choose this matcher, use the `AddAttributeNameMatcher()` method on the `IDiffingStrategyCollection` type, e.g.:
 
@@ -255,7 +255,7 @@ var diffs = DiffBuilder
 These are the built-in comparing strategies.
 
 ### Element compare strategy
-The basic element compare strategy will simply check if the both nodes's are elements and the element's name are the same.
+The basic element compare strategy will simply check if both nodes are elements and the element's name are the same.
 
 To choose this comparer, use the `AddElementComparer()` method on the `IDiffingStrategyCollection` type, e.g.:
 
@@ -268,7 +268,7 @@ var diffs = DiffBuilder
 ```
 
 ### Comment compare strategy
-The basic comment compare strategy will simply check if the both nodes's are comments.
+The basic comment compare strategy will simply check if both nodes are comments.
 
 To choose this comparer, use the `AddCommentComparer()` method on the `IDiffingStrategyCollection` type, e.g.:
 
@@ -283,10 +283,10 @@ var diffs = DiffBuilder
 ### Text (text nodes) strategies
 The built-in text strategies offer a bunch of ways to control how text (text nodes) is handled during the diffing process.
 
-**NOTE:** It is on the issues list to enable a more intelligent, e.g. whitespace aware, comparison of JavaScript (text) inside `<script>`-tags and event-attributes.
+**NOTE:** It is on the issues list to enable a more intelligent, e.g. whitespace-aware, comparison of JavaScript (text) inside `<script>`-tags and event-attributes.
 
 #### Whitespace handling
-Whitespace can be a source of false-positives when comparing two HTML fragments. Thus, the whitespace handling strategy offer different ways to deal with it during a comparison.
+Whitespace can be a source of false positives when comparing two HTML fragments. Thus, the whitespace handling strategy offers different ways to deal with it during a comparison.
 
 - `Preserve` (default): Does not change or filter out any whitespace in text nodes the control and test HTML.
 - `RemoveWhitespaceNodes`: Using this option filters out all text nodes that only consist of whitespace characters.
@@ -350,10 +350,10 @@ By using the inline attribute `diff:regex` on the element containing the text no
 </header>
 ```
 
-The above  control text would use case-insensitive regular expression to match against a test text string (e.g. "HELLO WORLD 2020").
+The above control text would use a case-insensitive regular expression to match against a test text string (e.g. "HELLO WORLD 2020").
 
 #### Style sheet text comparer
-Different whitespace rules apply to style sheets (style information) inside `<style>` tags, than to HTML5. This comparer will parse the style information inside `<style>` tags and compare the result of the parsing, instead doing a direct string comparison. This should remove false-positives where e.g. insignificant whitespace makes two otherwise equal set of style informations result in a diff.
+Different whitespace rules apply to style sheets (style information) inside `<style>` tags, than to HTML5. This comparer will parse the style information inside `<style>` tags and compare the result of the parsing, instead of doing a direct string comparison. This should remove false positives where e.g. insignificant whitespace makes two otherwise equal sets of style information result in a diff.
 
 To add this comparer, use the `AddStyleSheetComparer()` method on the `IDiffingStrategyCollection` type, e.g.:
 
@@ -396,13 +396,13 @@ To get the comparer to perform a case insensitive comparison of the values of th
 - `attr:ignoreCase="FOO"` is the same as `attr="foo"`
 
 #### Combine ignore case and regex attribute value comparer
-To perform a case insenstive regular expression match, combine `:ignoreCase` and `:regex` as a postfix to the *control* attributes name. The order you combine them does not matter. E.g. 
+To perform a case insensitive regular expression match, combine `:ignoreCase` and `:regex` as a postfix to the *control* attributes name. The order you combine them does not matter. E.g. 
 
 - `attr:ignoreCase:regex="FOO-\d{4}"` is the same as `attr="foo-2019"`
 - `attr:regex:ignoreCase="FOO-\d{4}"` is the same as `attr="foo-2019"`
 
 #### Class attribute comparer
-The class attribute is special in HTML. It can contain a space separated list of CSS classes, whoes order does not matter. Therefor the library will ignore the order the CSS classes is specified in the class attribute of the control and test elements, and instead just ensure that both have the same CSS classes added to it. E.g.
+The class attribute is special in HTML. It can contain a space-separated list of CSS classes, whose order does not matter. Therefore the library will ignore the order the CSS classes are specified in the class attribute of the control and test elements, and instead, just ensure that both have the same CSS classes added to it. E.g.
 
 - `class="foo bar"` is the same as `class="bar foo"`
 
@@ -417,7 +417,7 @@ var diffs = DiffBuilder
 ```
 
 #### Boolean attributes comparer
-Another special type of attributes are the [boolean attributes](https://www.w3.org/TR/html52/infrastructure.html#sec-boolean-attributes). To make comparing these more forgiving, the boolean attribute comparer will consider two boolean attributes equal, according to these rules:
+Other special types of attributes are the [boolean attributes](https://www.w3.org/TR/html52/infrastructure.html#sec-boolean-attributes). To make comparing these more forgiving, the boolean attribute comparer will consider two boolean attributes equal, according to these rules:
 
 - In **strict** mode, a boolean attribute's value is considered truthy if the value is missing, empty, or is the name of the attribute.
 - In **loose** mode, a boolean attribute's value is considered truthy if the attribute is present on an element.
@@ -439,7 +439,7 @@ var diffs = DiffBuilder
 ```
 
 #### Style attribute comparer
-Different whitespace rules apply to style information inside `style="..."` attributes, than to HTML5. This comparer will parse the style information inside `style="..."` attributes and compare the result of the parsing, instead doing a direct string comparison. This should remove false-positives where e.g. insignificant whitespace makes two otherwise equal set of style informations result in a diff.
+Different whitespace rules apply to style information inside `style="..."` attributes than to HTML5. This comparer will parse the style information inside `style="..."` attributes and compare the result of the parsing, instead of doing a direct string comparison. This should remove false positives where e.g. insignificant whitespace makes two otherwise equal sets of style information result in a diff.
 
 To add this comparer, use the `AddStyleAttributeComparer()` method on the `IDiffingStrategyCollection` type, e.g.:
 
