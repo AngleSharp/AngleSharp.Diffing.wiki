@@ -456,6 +456,6 @@ To ignore a specific attribute during comparison, add the `:ignore` postfix to t
 
 ```html
 <header>
-    <h1 class:ignore="heading-1">Hello world</h1>
+    <h1 class:ignore>Hello world</h1>
 </header>
 ```
