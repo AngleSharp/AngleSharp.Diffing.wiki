@@ -459,3 +459,11 @@ To ignore a specific attribute during comparison, add the `:ignore` postfix to t
     <h1 class:ignore>Hello world</h1>
 </header>
 ```
+
+To ignore all attributes during comparison, add the `ignore:ignoreAttributes` attribute on the control element. Thus will skip comparing all attributes and not report any differences between them. E.g. to ignore all attributes, do:
+
+```html
+<header>
+    <h1 ignore:ignoreAttributes>Hello world</h1>
+</header>
+```
