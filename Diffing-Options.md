@@ -128,6 +128,16 @@ var diffs = DiffBuilder
     .Build();
 ```
 
+If the `diff:ignoreChildren="true"` attribute is used on a control element (`="true"` implicit/optional), all their child nodes are skipped/ignored during comparison the control element is matched with.
+
+In this example, the `<h1>` tag, it's children are considered the same as the element it is matched with:
+
+```html
+<header>
+    <h1 class="heading-1" diff:ignoreChildren>Hello world</h1>
+</header>
+```
+
 ### Ignoring special "diff"-attributes
 Any attributes that start with `diff:` are automatically filtered out before matching/comparing happens. E.g. `diff:whitespace="..."` does not show up as a missing diff when added to a control element. 
 
