@@ -461,6 +461,26 @@ var diffs = DiffBuilder
     .Build();
 ```
 
+When styles are parsed they are also normalized. This means that the following styles would be identical:
+
+* `style="border: 1px solid red;"`
+* `style="border: solid 1px red;"`
+
+But if you have multiple styles the order matters and is therefore not changed. The following styles are different:
+
+* `style="color: red; border: 0"`
+* `style="border: 0; color: red"`
+
+To add a style comparer where the order does not matter you can register the style comparer with the optional parameter `ignoreOrder=true`:
+
+```
+var diffs = DiffBuilder
+    .Compare(controlHtml)
+    .WithTest(testHtml)
+    .WithOptions(options => options.AddStyleAttributeComparer(ignoreOrder: true))
+    .Build();
+```
+
 #### Ignore attributes during diffing
 To ignore a specific attribute during comparison, add the `:ignore` postfix to the attribute on the control element. Thus will simply skip comparing the two attributes and not report any differences between them. E.g. to ignore the `class` attribute, do:
 
