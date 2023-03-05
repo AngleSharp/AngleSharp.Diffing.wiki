@@ -23,6 +23,7 @@ The following section documents the current built-in strategies that are availab
   - [Attribute name matcher](#attribute-name-matcher)
 - [Compare strategies](#comparing-strategies)
   - [Element compare strategy](#element-compare-strategy)
+    - [Element closing compare strategy](#element-closing-compare-strategy)
   - [Comment compare strategy](#comment-compare-strategy)
   - [Text (text nodes) strategies](#text-text-nodes-strategies)
     - [Whitespace handling](#whitespace-handling)
@@ -274,6 +275,19 @@ var diffs = DiffBuilder
     .Compare(controlHtml)
     .WithTest(testHtml)
     .WithOptions(options => options.AddElementComparer())
+    .Build();
+```
+
+#### Element closing compare strategy
+The element closing compare strategy will simply check if both nodes are elements and if the elements are closed the same way. If you add this comparer, `<br />` and `<br>` are marked as different.
+
+This comparer is not part of the default options. To choose this comparer, use the `AddElementClosingComparer` method on the `IDiffingStrategyCollection` type, e.g.:
+
+```
+var diffs = DiffBuilder
+    .Compare(controlHtml)
+    .WithTest(testHtml)
+    .WithOptions(options => options.AddElementClosingComparer())
     .Build();
 ```
 
